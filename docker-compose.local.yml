@@ -1,0 +1,77 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: docflow-db-local
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${DB_NAME:-docflow_db}
+      POSTGRES_USER: ${DB_USER:-docflow_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-docflow_secret_pass}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - docflow_pgdata_local:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: docflow-redis-local
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  web:
+    build: .
+    container_name: docflow-web-local
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DJANGO_ENV: local
+      DJANGO_SETTINGS_MODULE: settings.local
+      SERVICE_ROLE: web
+    ports:
+      - "${WEB_PORT:-8000}:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - .:/app
+      - ${HOST_STORAGE_PATH:-D:/DocFlowStorage}:/app/storage
+    depends_on:
+      - db
+      - redis
+
+  celery_worker:
+    build: .
+    container_name: docflow-worker-local
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DJANGO_ENV: local
+      DJANGO_SETTINGS_MODULE: settings.local
+      SERVICE_ROLE: worker
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - .:/app
+      - ${HOST_STORAGE_PATH:-D:/DocFlowStorage}:/app/storage
+    depends_on:
+      - db
+      - redis
+
+  celery_beat:
+    build: .
+    container_name: docflow-beat-local
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DJANGO_ENV: local
+      DJANGO_SETTINGS_MODULE: settings.local
+      SERVICE_ROLE: beat
+    volumes:
+      - .:/app
+    depends_on:
+      - db
+      - redis
+
+volumes:
+  docflow_pgdata_local:

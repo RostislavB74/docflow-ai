@@ -1,0 +1,85 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: docflow-db-prod
+    restart: always
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - docflow_pgdata_prod:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: docflow-redis-prod
+    restart: always
+
+  web:
+    build: .
+    container_name: docflow-web-prod
+    restart: always
+    env_file: .env
+    environment:
+      DJANGO_ENV: prod
+      DJANGO_SETTINGS_MODULE: settings.prod
+      SERVICE_ROLE: web
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+      - ${HOST_STORAGE_PATH:-/data/docflow_storage}:/app/storage
+    depends_on:
+      - db
+      - redis
+
+  celery_worker:
+    build: .
+    container_name: docflow-worker-prod
+    restart: always
+    env_file: .env
+    environment:
+      DJANGO_ENV: prod
+      DJANGO_SETTINGS_MODULE: settings.prod
+      SERVICE_ROLE: worker
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - media_volume:/app/media
+      - ${HOST_STORAGE_PATH:-/data/docflow_storage}:/app/storage
+    depends_on:
+      - db
+      - redis
+
+  celery_beat:
+    build: .
+    container_name: docflow-beat-prod
+    restart: always
+    env_file: .env
+    environment:
+      DJANGO_ENV: prod
+      DJANGO_SETTINGS_MODULE: settings.prod
+      SERVICE_ROLE: beat
+    depends_on:
+      - db
+      - redis
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: docflow-nginx-prod
+    restart: always
+    ports:
+      - "${NGINX_PORT:-8080}:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - static_volume:/app/staticfiles:ro
+      - media_volume:/app/media:ro
+    depends_on:
+      - web
+
+volumes:
+  docflow_pgdata_prod:
+  static_volume:
+  media_volume:
