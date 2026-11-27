@@ -9,7 +9,7 @@ services:
       POSTGRES_USER: ${DB_USER:-docflow_user}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-docflow_secret_pass}
     ports:
-      - "${DB_PORT:-5432}:5432"
+      - "${HOST_DB_PORT:-5433}:5432"
     volumes:
       - docflow_pgdata_local:/var/lib/postgresql/data
 
@@ -18,7 +18,8 @@ services:
     container_name: docflow-redis-local
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      - "${REDIS_PORT:-6380}:6379"
+
 
   web:
     build: .
@@ -30,7 +31,7 @@ services:
       DJANGO_SETTINGS_MODULE: settings.local
       SERVICE_ROLE: web
     ports:
-      - "${WEB_PORT:-8000}:8000"
+      - "${HOST_WEB_PORT:-8001}:8000"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:

@@ -1,6 +1,7 @@
-import os
+﻿import os
 from pathlib import Path
 from dotenv import load_dotenv
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
@@ -20,9 +21,7 @@ DJANGO_APPS = [
     "django.contrib.staticfiles",
 ]
 
-THIRD_PARTY_APPS = [
-    "rest_framework",
-]
+THIRD_PARTY_APPS = ["rest_framework", "drf_spectacular"]
 
 LOCAL_APPS = [
     "apps.users.apps.UsersConfig",
@@ -84,7 +83,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = "uk"
 LANGUAGES = (
-    ("uk", "Українська"),
+    ("uk", "РЈРєСЂР°С—РЅСЃСЊРєР°"),
     ("en", "English"),
 )
 MODELTRANSLATION_DEFAULT_LANGUAGE = "uk"
@@ -124,25 +123,50 @@ STORAGE_CATEGORIES = [
 ]
 POST_APPROVE_ACTION = os.getenv("POST_APPROVE_ACTION", "move_to_archive")
 
+
+# --- Universal AI Contour (hybrid | cloud_only | offline_no_ai) ---
+AI_EXECUTION_MODE = os.getenv("AI_EXECUTION_MODE", "hybrid").strip().lower()
+
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://host.docker.internal:11434").rstrip("/")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", os.getenv("OLLAMA_TEXT_MODEL", "gemma3:4b"))
+
+CLOUD_AI_BASE_URL = os.getenv("CLOUD_AI_BASE_URL", "https://openrouter.ai/api/v1").rstrip("/")
+CLOUD_AI_API_KEY = os.getenv("CLOUD_AI_API_KEY", "")
+CLOUD_AI_MODEL = os.getenv("CLOUD_AI_MODEL", "google/gemini-2.5-flash")
+CLOUD_AI_VISION_ENABLED = os.getenv("CLOUD_AI_VISION_ENABLED", "False").lower() in (
+    "true",
+    "1",
+    "yes",
+)
+
+
 # --- Hybrid AI Providers (Local DSK vs Cloud Public) ---
-OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://docker.internal").rstrip("/")
 OLLAMA_TEXT_MODEL = os.getenv("OLLAMA_TEXT_MODEL", "gemma3:4b")
 OLLAMA_VISION_MODEL = os.getenv("OLLAMA_VISION_MODEL", "gemma3:4b")
 
 CLOUD_AI_ENABLED = os.getenv("CLOUD_AI_ENABLED", "False").lower() in ("true", "1", "yes")
 CLOUD_AI_PROVIDER = os.getenv("CLOUD_AI_PROVIDER", "gemini")
-CLOUD_AI_API_KEY = os.getenv("CLOUD_AI_API_KEY", "")
-CLOUD_AI_MODEL = os.getenv("CLOUD_AI_MODEL", "gemini-2.5-flash")
 
 # --- Open WebUI Search Subsystem ---
-OPENWEBUI_BASE_URL = os.getenv("OPENWEBUI_BASE_URL", "http://docker.internal").rstrip("/")
+OPENWEBUI_BASE_URL = os.getenv("OPENWEBUI_BASE_URL", "http://host.docker.internal:3000").rstrip("/")
 OPENWEBUI_API_KEY = os.getenv("OPENWEBUI_API_KEY", "")
 
 # --- Django Unfold UI ---
 UNFOLD = {
-    "SITE_TITLE": "DocFlow AI — Адміністрування знань",
+    "SITE_TITLE": "DocFlow AI вЂ” РђРґРјС–РЅС–СЃС‚СЂСѓРІР°РЅРЅСЏ Р·РЅР°РЅСЊ",
     "SITE_HEADER": "DocFlow AI",
-    "SITE_SUBHEADER": "Гібридний конвеєр обробки та модерації документації",
+    "SITE_SUBHEADER": "Р“С–Р±СЂРёРґРЅРёР№ РєРѕРЅРІРµС”СЂ РѕР±СЂРѕР±РєРё С‚Р° РјРѕРґРµСЂР°С†С–С— РґРѕРєСѓРјРµРЅС‚Р°С†С–С—",
     "SHOW_HISTORY": True,
     "SHOW_VIEW_ON_SITE": False,
+}
+
+REST_FRAMEWORK = {
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "DocFlow AI — Hybrid Knowledge & Document API",
+    "DESCRIPTION": "REST API для системи підготовки, модерації та пошуку технічної документації",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
 }

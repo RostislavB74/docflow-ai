@@ -7,18 +7,21 @@ from apps.storage.models import StorageSource
 from apps.storage.services import archive_source_file, move_to_verified
 from apps.storage.utils import compute_sha256
 
+
 @shared_task(name="apps.ai_pipeline.tasks.process_document_task")
 def process_document_task(document_id: int) -> str:
     doc = Document.objects.get(id=document_id)
-    target = Path(doc.uploaded_file.path) if doc.uploaded_file else Path(doc.source_path)
-    if not target.exists():
+    target = None
+    if doc.uploaded_file:
+        target = Path(doc.uploaded_file.path)
+    elif doc.source_path:
+        target = Path(doc.source_path)
+
+    if not target or not target.is_file():
         doc.status = Document.Status.ERROR
-        doc.processing_log = f"Файл не знайдено: {target}"
+        doc.processing_log = f"Файл не вказано або не знайдено: {target}"
         doc.save()
         return "File not found"
-
-    doc.status = Document.Status.PROCESSING
-    doc.save(update_fields=["status"])
 
     try:
         if not doc.file_hash:

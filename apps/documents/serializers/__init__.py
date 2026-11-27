@@ -1,3 +1,3 @@
-from .document_serializer import DocumentSerializer
+from .document_serializer import DocumentPageSerializer, DocumentSerializer
 
-__all__ = ["DocumentSerializer"]
+__all__ = ["DocumentSerializer", "DocumentPageSerializer"]
