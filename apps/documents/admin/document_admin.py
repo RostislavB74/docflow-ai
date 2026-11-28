@@ -1,14 +1,31 @@
 from django.contrib import admin, messages
-from unfold.admin import ModelAdmin
+from django.utils.html import format_html
+from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import display
 from apps.ai_pipeline.tasks import process_document_task, publish_document_task
-from apps.documents.models import Document, Tag
-
+from apps.documents.models import Document, DocumentPage, Tag
 
 @admin.register(Tag)
 class TagAdmin(ModelAdmin):
     list_display = ("name",)
     search_fields = ("name",)
+
+
+class DocumentPageInline(TabularInline):
+    model = DocumentPage
+    extra = 0
+    fields = ("page_number", "image_preview", "vision_description")
+    readonly_fields = ("page_number", "image_preview")
+
+    def image_preview(self, obj):
+        if obj.scheme_image:
+            return format_html(
+                '<a href="{0}" target="_blank"><img src="{0}" style="max-height:110px; border-radius:6px;" /></a>',
+                obj.scheme_image.url,
+            )
+        return "—"
+
+    image_preview.short_description = "Схема / Креслення"
 
 
 @admin.register(Document)
@@ -19,7 +36,7 @@ class DocumentAdmin(ModelAdmin):
     filter_horizontal = ("tags",)
     readonly_fields = ("file_hash", "verified_storage_path", "openwebui_file_id", "ai_provider_used", "moderated_by", "created_at", "updated_at")
     actions = ["action_queue_processing", "action_approve_and_publish", "action_reject"]
-
+    inlines = [DocumentPageInline]
     fieldsets = (
         ("Реєстраційні дані та гриф доступу", {"fields": ("title", "inventory_code", "security_level", "category", "status", "tags")}),
         ("Джерела та сховище", {"fields": ("uploaded_file", "source", "source_path", "verified_storage_path", "file_hash")}),

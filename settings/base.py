@@ -153,9 +153,9 @@ OPENWEBUI_API_KEY = os.getenv("OPENWEBUI_API_KEY", "")
 
 # --- Django Unfold UI ---
 UNFOLD = {
-    "SITE_TITLE": "DocFlow AI вЂ” РђРґРјС–РЅС–СЃС‚СЂСѓРІР°РЅРЅСЏ Р·РЅР°РЅСЊ",
+    "SITE_TITLE": "DocFlow AI — Адміністрування знань",
     "SITE_HEADER": "DocFlow AI",
-    "SITE_SUBHEADER": "Р“С–Р±СЂРёРґРЅРёР№ РєРѕРЅРІРµС”СЂ РѕР±СЂРѕР±РєРё С‚Р° РјРѕРґРµСЂР°С†С–С— РґРѕРєСѓРјРµРЅС‚Р°С†С–С—",
+    "SITE_SUBHEADER": "Гібридний конвеєр обробки та моделювання документації",
     "SHOW_HISTORY": True,
     "SHOW_VIEW_ON_SITE": False,
 }

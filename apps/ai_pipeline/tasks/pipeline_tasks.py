@@ -1,12 +1,12 @@
 from pathlib import Path
 from celery import shared_task
 from django.conf import settings
+from django.core.files.base import ContentFile
 from apps.ai_pipeline.services import process_document_file, upload_to_openwebui
-from apps.documents.models import Document, Tag
+from apps.documents.models import Document, DocumentPage, Tag
 from apps.storage.models import StorageSource
 from apps.storage.services import archive_source_file, move_to_verified
 from apps.storage.utils import compute_sha256
-
 
 @shared_task(name="apps.ai_pipeline.tasks.process_document_task")
 def process_document_task(document_id: int) -> str:
@@ -38,7 +38,20 @@ def process_document_task(document_id: int) -> str:
         for tag_name in res["tags"]:
             tag_obj, _ = Tag.objects.get_or_create(name=tag_name.lower())
             doc.tags.add(tag_obj)
+        doc.pages.all().delete()
+        for p_item in res.get("pages", []):
+            page_obj = DocumentPage(
+                document=doc,
+                page_number=p_item["page_number"],
+                has_scheme=p_item["has_scheme"],
+                extracted_text=p_item["extracted_text"],
+                vision_description=p_item["vision_description"],
+            )
+            img_name = f"doc_{doc.id}_page_{p_item['page_number']}.png"
+            page_obj.scheme_image.save(img_name, ContentFile(p_item["image_bytes"]), save=False)
+            page_obj.save()
         return f"Processed: {doc.title}"
+    
     except Exception as exc:
         doc.status = Document.Status.ERROR
         doc.processing_log = str(exc)
