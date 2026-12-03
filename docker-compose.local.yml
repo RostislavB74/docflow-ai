@@ -3,7 +3,6 @@ services:
     image: postgres:16-alpine
     container_name: docflow-db-local
     restart: unless-stopped
-    env_file: .env
     environment:
       POSTGRES_DB: ${DB_NAME:-docflow_db}
       POSTGRES_USER: ${DB_USER:-docflow_user}
@@ -12,67 +11,83 @@ services:
       - "${HOST_DB_PORT:-5433}:5432"
     volumes:
       - docflow_pgdata_local:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-docflow_user} -d ${DB_NAME:-docflow_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   redis:
     image: redis:7-alpine
     container_name: docflow-redis-local
     restart: unless-stopped
     ports:
-      - "${REDIS_PORT:-6380}:6379"
-
+      - "${HOST_REDIS_PORT:-6380}:6379"
 
   web:
-    build: .
+    build:
+      context: ./backend
     container_name: docflow-web-local
     restart: unless-stopped
     env_file: .env
-    environment:
-      DJANGO_ENV: local
-      DJANGO_SETTINGS_MODULE: settings.local
-      SERVICE_ROLE: web
     ports:
       - "${HOST_WEB_PORT:-8001}:8000"
+    volumes:
+      - ./backend:/app
+      - ${HOST_STORAGE_PATH:-D:/DocFlowStorage}:/app/storage
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    volumes:
-      - .:/app
-      - ${HOST_STORAGE_PATH:-D:/DocFlowStorage}:/app/storage
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
 
   celery_worker:
-    build: .
+    build:
+      context: ./backend
     container_name: docflow-worker-local
     restart: unless-stopped
+    command: celery -A settings worker -l info
     env_file: .env
-    environment:
-      DJANGO_ENV: local
-      DJANGO_SETTINGS_MODULE: settings.local
-      SERVICE_ROLE: worker
+    volumes:
+      - ./backend:/app
+      - ${HOST_STORAGE_PATH:-D:/DocFlowStorage}:/app/storage
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    volumes:
-      - .:/app
-      - ${HOST_STORAGE_PATH:-D:/DocFlowStorage}:/app/storage
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
 
   celery_beat:
-    build: .
+    build:
+      context: ./backend
     container_name: docflow-beat-local
     restart: unless-stopped
+    command: celery -A settings beat -l info
     env_file: .env
-    environment:
-      DJANGO_ENV: local
-      DJANGO_SETTINGS_MODULE: settings.local
-      SERVICE_ROLE: beat
     volumes:
-      - .:/app
+      - ./backend:/app
+      - ${HOST_STORAGE_PATH:-D:/DocFlowStorage}:/app/storage
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: docflow-frontend-local
+    restart: unless-stopped
+    ports:
+      - "${HOST_FRONTEND_PORT:-3001}:80"
+    depends_on:
+      - web
 
 volumes:
   docflow_pgdata_local:

@@ -28,6 +28,7 @@ LOCAL_APPS = [
     "apps.storage.apps.StorageConfig",
     "apps.documents.apps.DocumentsConfig",
     "apps.ai_pipeline.apps.AiPipelineConfig",
+    "apps.portal.apps.PortalConfig",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -36,6 +37,7 @@ AUTH_USER_MODEL = "users.User"
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -162,7 +164,14 @@ UNFOLD = {
 
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
 }
+
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "DocFlow AI — Hybrid Knowledge & Document API",
@@ -170,3 +179,12 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }
+
+# --- External Portals ---
+PORTAL_SACMI_URL = os.getenv("PORTAL_SACMI_URL", "https://sacmi.space")
+PORTAL_SYSTEM_CERAMICS_URL = os.getenv("PORTAL_SYSTEM_CERAMICS_URL", "https://systemceramics.com")
+PORTAL_HYPERION_URL = os.getenv("PORTAL_HYPERION_URL", "http://localhost:8080")
+
+# --- CORS for decoupled React Frontend ---
+CORS_ALLOW_ALL_ORIGINS = os.getenv("CORS_ALLOW_ALL_ORIGINS", "True").lower() in ("true", "1", "yes")
+CORS_ALLOW_CREDENTIALS = True
