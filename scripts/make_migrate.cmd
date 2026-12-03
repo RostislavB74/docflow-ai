@@ -1,0 +1,1 @@
+@echo off\(\)ncd /d "%~dp0.."\(\)ndocker compose -f docker-compose.local.yml exec web python manage.py makemigrations\(\)ndocker compose -f docker-compose.local.yml exec web python manage.py migrate\(\)npause\(\)n

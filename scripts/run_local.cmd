@@ -1,0 +1,1 @@
+@echo off\(\)ncd /d "%~dp0.."\(\)necho Starting DocFlow AI (Backend + Frontend + Celery)...\(\)ndocker compose -f docker-compose.local.yml up -d\(\)necho Done! Portal: http://localhost:3001 | Admin: http://localhost:8001/admin/ | Swagger: http://localhost:8001/api/docs/\(\)npause\(\)n

@@ -1,0 +1,1 @@
+@echo off\(\)ncd /d "%~dp0.."\(\)ndocker compose -f docker-compose.local.yml exec web python manage.py shell -c "from apps.ai_pipeline.tasks import scan_inbox_task; print('New files queued:', scan_inbox_task())"\(\)npause\(\)n

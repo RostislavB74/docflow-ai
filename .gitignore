@@ -9,3 +9,7 @@ backups/
 .vscode/
 .idea/
 celerybeat-schedule*
+
+node_modules/
+frontend/dist/
+backend/media/
