@@ -131,7 +131,7 @@ export default function App() {
           </div>
         </section>
 
-               <section className="right-panel">
+        <section className="right-panel">
           {selectedDoc ? (
             <>
               <div className="viewer-header">
