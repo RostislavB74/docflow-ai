@@ -1,6 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { ApprovedDocument, askAssistant, fetchApprovedDocuments } from './api/client';
 
+const toRelativeMedia = (url: string | null): string => {
+  if (!url) return '';
+  try {
+    return new URL(url).pathname;
+  } catch {
+    return url;
+  }
+};
+
 export default function App() {
   const [docs, setDocs] = useState<ApprovedDocument[]>([]);
   const [selectedDoc, setSelectedDoc] = useState<ApprovedDocument | null>(null);
@@ -122,7 +131,7 @@ export default function App() {
           </div>
         </section>
 
-        <section className="right-panel">
+               <section className="right-panel">
           {selectedDoc ? (
             <>
               <div className="viewer-header">
@@ -133,7 +142,7 @@ export default function App() {
                   </p>
                 </div>
                 {selectedDoc.uploaded_file && (
-                  <a href={selectedDoc.uploaded_file} target="_blank" rel="noreferrer" className="btn btn-primary">
+                  <a href={toRelativeMedia(selectedDoc.uploaded_file)} target="_blank" rel="noreferrer" className="btn btn-primary">
                     Відкрити PDF ↗
                   </a>
                 )}
@@ -155,12 +164,12 @@ export default function App() {
                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
                         <strong style={{ color: '#60a5fa' }}>Сторінка {p.page_number}</strong>
                         {p.scheme_image && (
-                          <a href={p.scheme_image} target="_blank" rel="noreferrer" style={{ color: '#94a3b8', textDecoration: 'none' }}>
+                          <a href={toRelativeMedia(p.scheme_image)} target="_blank" rel="noreferrer" style={{ color: '#94a3b8', textDecoration: 'none' }}>
                             Оригінал ↗
                           </a>
                         )}
                       </div>
-                      {p.scheme_image && <img src={p.scheme_image} alt={`Сторінка ${p.page_number}`} />}
+                      {p.scheme_image && <img src={toRelativeMedia(p.scheme_image)} alt={`Сторінка ${p.page_number}`} />}
                       {p.vision_description && <div className="scheme-desc">{p.vision_description}</div>}
                     </div>
                   ))}
