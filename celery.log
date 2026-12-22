@@ -1,0 +1,4 @@
+Usage: python -m celery worker [OPTIONS]
+Try 'python -m celery worker --help' for help.
+
+Error: Invalid value for '-B' / '--beat': -B option does not work on Windows.  Please run celery beat as a separate service.
