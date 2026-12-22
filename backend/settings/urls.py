@@ -15,6 +15,7 @@ urlpatterns = [
     path("api/storage/", include("apps.storage.urls")),
     path("api/documents/", include("apps.documents.urls")),
     path("api/pipeline/", include("apps.ai_pipeline.urls")),
+    path("api/spare-parts/", include("apps.spare_parts.urls")),
 ]
 
 if settings.DEBUG:

@@ -29,6 +29,7 @@ LOCAL_APPS = [
     "apps.documents.apps.DocumentsConfig",
     "apps.ai_pipeline.apps.AiPipelineConfig",
     "apps.portal.apps.PortalConfig",
+    "apps.spare_parts.apps.SparePartsConfig",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -154,13 +155,88 @@ OPENWEBUI_BASE_URL = os.getenv("OPENWEBUI_BASE_URL", "http://host.docker.interna
 OPENWEBUI_API_KEY = os.getenv("OPENWEBUI_API_KEY", "")
 
 # --- Django Unfold UI ---
+PORTAL_SACMI_URL = os.getenv("PORTAL_SACMI_URL", "https://sacmi.space")
+PORTAL_SYSTEM_CERAMICS_URL = os.getenv(
+    "PORTAL_SYSTEM_CERAMICS_URL",
+    "https://systemceramics.com",
+)
+PORTAL_HYPERION_URL = os.getenv("PORTAL_HYPERION_URL", "http://localhost:8002/")
+
 UNFOLD = {
-    "SITE_TITLE": "DocFlow AI — Адміністрування знань",
-    "SITE_HEADER": "DocFlow AI",
-    "SITE_SUBHEADER": "Гібридний конвеєр обробки та моделювання документації",
-    "SHOW_HISTORY": True,
-    "SHOW_VIEW_ON_SITE": False,
+    "SITE_TITLE": "DocFlow AI — Адміністрування",
+    "SITE_HEADER": "DocFlow AI Hub",
+    "SITE_URL": "http://localhost:3001/",
+    "SITE_DROPDOWN": [
+        {
+            "icon": "engineering",
+            "title": "Робоче місце інженера (React)",
+            "link": "http://localhost:3001/",
+        },
+        {
+            "icon": "build",
+            "title": "Каталог ЗІП та Замовлення",
+            "link": "http://localhost:3001/",
+        },
+        {
+            "icon": "factory",
+            "title": "Гіперіон 2.0 (Виробництво)",
+            "link": PORTAL_HYPERION_URL,
+        },
+        {
+            "icon": "precision_manufacturing",
+            "title": "SACMI SPACE",
+            "link": PORTAL_SACMI_URL,
+        },
+        {
+            "icon": "print",
+            "title": "System Ceramics Extranet",
+            "link": PORTAL_SYSTEM_CERAMICS_URL,
+        },
+        {
+            "icon": "api",
+            "title": "Swagger REST API",
+            "link": "/api/docs/",
+        },
+    ],
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": True,
+        "navigation": [
+            {
+                "title": "Екосистема та Сервіси",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Робоче місце інженера",
+                        "icon": "engineering",
+                        "link": "http://localhost:3001/",
+                    },
+                    {
+                        "title": "Гіперіон 2.0",
+                        "icon": "factory",
+                        "link": PORTAL_HYPERION_URL,
+                    },
+                    {
+                        "title": "SACMI SPACE",
+                        "icon": "precision_manufacturing",
+                        "link": PORTAL_SACMI_URL,
+                    },
+                    {
+                        "title": "System Ceramics",
+                        "icon": "print",
+                        "link": PORTAL_SYSTEM_CERAMICS_URL,
+                    },
+                    {
+                        "title": "Swagger API",
+                        "icon": "api",
+                        "link": "/api/docs/",
+                    },
+                ],
+            },
+        ],
+    },
 }
+
 
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
@@ -183,7 +259,7 @@ SPECTACULAR_SETTINGS = {
 # --- External Portals ---
 PORTAL_SACMI_URL = os.getenv("PORTAL_SACMI_URL", "https://sacmi.space")
 PORTAL_SYSTEM_CERAMICS_URL = os.getenv("PORTAL_SYSTEM_CERAMICS_URL", "https://systemceramics.com")
-PORTAL_HYPERION_URL = os.getenv("PORTAL_HYPERION_URL", "http://localhost:8080")
+PORTAL_HYPERION_URL = os.getenv("PORTAL_HYPERION_URL", "http://localhost:8002")
 
 # --- CORS for decoupled React Frontend ---
 CORS_ALLOW_ALL_ORIGINS = os.getenv("CORS_ALLOW_ALL_ORIGINS", "True").lower() in ("true", "1", "yes")

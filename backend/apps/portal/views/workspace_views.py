@@ -9,6 +9,13 @@ from rest_framework.views import APIView
 from apps.ai_pipeline.services import UniversalAIRouter
 from apps.documents.models import Document
 
+from django.views.generic import RedirectView
+
+
+class EngineerWorkspaceView(RedirectView):
+    url = "http://localhost:3001/"
+    permanent = False
+
 
 class EngineerWorkspaceView(LoginRequiredMixin, TemplateView):
     template_name = "portal/workspace.html"

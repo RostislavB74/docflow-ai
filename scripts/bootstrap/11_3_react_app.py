@@ -11,7 +11,7 @@ def write_file(rel_path: str, content: str) -> None:
 
 
 def main() -> None:
-    hyperion_url = "http://localhost" + ":8080"
+    hyperion_url = "http://localhost" + ":8002"
     write_file(
         "frontend/src/App.tsx",
         f"""

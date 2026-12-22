@@ -81,7 +81,7 @@ ALLOWED_HOSTS=*
 
 # Service Ports
 WEB_PORT=8000
-NGINX_PORT=8080
+NGINX_PORT=8002
 
 # --- PostgreSQL ---
 DB_ENGINE=django.db.backends.postgresql
