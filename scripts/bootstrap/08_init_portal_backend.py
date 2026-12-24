@@ -150,7 +150,7 @@ urlpatterns = [
             "\n# --- External Portals ---\n"
             'PORTAL_SACMI_URL = os.getenv("PORTAL_SACMI_URL", "https://sacmi.space")\n'
             'PORTAL_SYSTEM_CERAMICS_URL = os.getenv("PORTAL_SYSTEM_CERAMICS_URL", "https://systemceramics.com")\n'
-            'PORTAL_HYPERION_URL = os.getenv("PORTAL_HYPERION_URL", "http://localhost:8002")\n'
+            'PORTAL_HYPERION_URL = os.getenv("PORTAL_HYPERION_URL", "http://192.168.16.5:8002")\n'
         )
     base_path.write_text(base_txt, encoding="utf-8", newline="\n")
 

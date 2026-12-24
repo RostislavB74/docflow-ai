@@ -13,7 +13,7 @@ from django.views.generic import RedirectView
 
 
 class EngineerWorkspaceView(RedirectView):
-    url = "http://localhost:3001/"
+    url = "http://192.168.16.5:8003/"
     permanent = False
 
 

@@ -160,22 +160,22 @@ PORTAL_SYSTEM_CERAMICS_URL = os.getenv(
     "PORTAL_SYSTEM_CERAMICS_URL",
     "https://systemceramics.com",
 )
-PORTAL_HYPERION_URL = os.getenv("PORTAL_HYPERION_URL", "http://localhost:8002/")
+PORTAL_HYPERION_URL = os.getenv("PORTAL_HYPERION_URL", "http://192.168.16.5:8002/")
 
 UNFOLD = {
     "SITE_TITLE": "DocFlow AI — Адміністрування",
     "SITE_HEADER": "DocFlow AI Hub",
-    "SITE_URL": "http://localhost:3001/",
+    "SITE_URL": "http://192.168.16.5:8003/",
     "SITE_DROPDOWN": [
         {
             "icon": "engineering",
             "title": "Робоче місце інженера (React)",
-            "link": "http://localhost:3001/",
+            "link": "http://192.168.16.5:8003/",
         },
         {
             "icon": "build",
             "title": "Каталог ЗІП та Замовлення",
-            "link": "http://localhost:3001/",
+            "link": "http://192.168.16.5:8003/",
         },
         {
             "icon": "factory",
@@ -209,7 +209,7 @@ UNFOLD = {
                     {
                         "title": "Робоче місце інженера",
                         "icon": "engineering",
-                        "link": "http://localhost:3001/",
+                        "link": "http://192.168.16.5:8003/",
                     },
                     {
                         "title": "Гіперіон 2.0",
@@ -259,7 +259,7 @@ SPECTACULAR_SETTINGS = {
 # --- External Portals ---
 PORTAL_SACMI_URL = os.getenv("PORTAL_SACMI_URL", "https://sacmi.space")
 PORTAL_SYSTEM_CERAMICS_URL = os.getenv("PORTAL_SYSTEM_CERAMICS_URL", "https://systemceramics.com")
-PORTAL_HYPERION_URL = os.getenv("PORTAL_HYPERION_URL", "http://localhost:8002")
+PORTAL_HYPERION_URL = os.getenv("PORTAL_HYPERION_URL", "http://192.168.16.5:8002")
 
 # --- CORS for decoupled React Frontend ---
 CORS_ALLOW_ALL_ORIGINS = os.getenv("CORS_ALLOW_ALL_ORIGINS", "True").lower() in ("true", "1", "yes")
