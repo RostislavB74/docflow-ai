@@ -264,3 +264,4 @@ PORTAL_HYPERION_URL = os.getenv("PORTAL_HYPERION_URL", "http://192.168.16.5:8002
 # --- CORS for decoupled React Frontend ---
 CORS_ALLOW_ALL_ORIGINS = os.getenv("CORS_ALLOW_ALL_ORIGINS", "True").lower() in ("true", "1", "yes")
 CORS_ALLOW_CREDENTIALS = True
+SESSION_COOKIE_NAME = os.getenv("SESSION_COOKIE_NAME", "atem_sso_sessionid")
